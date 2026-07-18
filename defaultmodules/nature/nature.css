@@ -1,0 +1,47 @@
+.nature-panel {
+  max-width: 50vw;
+}
+
+.nature-table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.nature-row td {
+  padding: 4px 8px 0 0;
+  white-space: nowrap;
+}
+
+.nature-detail-row td {
+  padding: 0 8px 6px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.nature-detail-row:last-child td {
+  border-bottom: none;
+}
+
+.nature-name {
+  max-width: 18em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nature-verified {
+  color: #7ecf7e;
+}
+
+.nature-unconfirmed {
+  color: #f0c040;
+}
+
+.nature-qr-cell {
+  vertical-align: middle;
+  padding-right: 8px;
+}
+
+.nature-qr-img {
+  width: 48px;
+  height: 48px;
+  border-radius: 2px;
+}
