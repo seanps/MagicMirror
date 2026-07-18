@@ -8,6 +8,20 @@ This file records **decisions and rationale** — the _why_ behind non-trivial c
 
 ---
 
+## 2026-07-18 — nature module: iNaturalist nearby wildlife sightings with per-row QR codes
+
+**Context:** Wanted a "what's been spotted nearby" feed on the mirror showing recent wildlife sightings near Halifax — birds, mammals, reptiles, and fungi — as a glanceable list with a way to quickly open any sighting on a phone.
+
+**Decision:** Fetch from the iNaturalist public API (no key required), filtered to four `iconic_taxa` groups, polled every 3 hours (sightings aren't real-time). Originally built with photo thumbnails, but pivoted to a text-only table with a per-row QR code linking to `inaturalist.org/observations/{id}` — more compact and more useful since the QR opens the full observation with all photos, comments, and ID discussion. QR codes generated via `api.qrserver.com` img src (no dependency). Photos were dropped entirely, eliminating the need for CC license filtering at the API level. Node_helper caches last result and re-sends on browser reconnect to avoid "Loading…" flicker.
+
+**Alternatives rejected:** Photo thumbnails with CC license filtering — dropped because photos at mirror-readable size consumed too much real estate and the licensing filter (`photo_license` param) reduced the result pool unnecessarily once photos weren't displayed. Single rotating QR at the bottom — rejected in favour of per-row QR since the list is short enough (10 items) and individual scanning is more useful. `qrcode` npm package for server-side generation — rejected to avoid a new dependency; the external QR API is reliable and degrades gracefully (broken img if API is down).
+
+**Consequences:** Module depends on `api.qrserver.com` availability for QR images — if that service goes down, QR codes silently disappear but the sighting list still renders. The `#id` is shown as text fallback for manual lookup. iNaturalist API has no auth but expects polite rate limiting; the 3-hour default interval is well within their guidelines.
+
+**Refs:** `defaultmodules/nature/`, `defaultmodules/defaultmodules.js`
+
+---
+
 ## 2026-07-17 — wind module: three independent sources for Halifax Harbour wind
 
 **Context:** As a boater, wind conditions in Halifax Harbour need to be immediately legible from the mirror — speed, gusts, direction, and active warnings. No single source is reliable alone: real-time buoys drop out for days, model data has no observation lag but isn't measured, and EC marine forecasts are prose issued 4×/day. Hiding a dropped-out source behind stale data is actively dangerous.
