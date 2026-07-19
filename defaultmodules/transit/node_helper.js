@@ -10,6 +10,7 @@ module.exports = NodeHelper.create({
 		Log.log(`Starting node helper for: ${this.name}`);
 		this.config = null;
 		this.timer = null;
+		this.lastData = null;
 	},
 
 	stop () {
@@ -21,13 +22,13 @@ module.exports = NodeHelper.create({
 
 	socketNotificationReceived (notification, payload) {
 		if (notification === "CONFIG") {
-			this.config = payload;
-			this.startFetching();
+			if (!this.config) {
+				this.config = payload;
+				this.fetchArrivals();
+			} else if (this.lastData) {
+				this.sendSocketNotification("TRANSIT_DATA", this.lastData);
+			}
 		}
-	},
-
-	startFetching () {
-		this.fetchArrivals();
 	},
 
 	async fetchArrivals () {
@@ -71,7 +72,8 @@ module.exports = NodeHelper.create({
 			arrivals.sort((a, b) => a.minutesAway - b.minutesAway);
 			const top = arrivals.slice(0, this.config.maxArrivals);
 
-			this.sendSocketNotification("TRANSIT_DATA", { arrivals: top });
+			this.lastData = { arrivals: top };
+			this.sendSocketNotification("TRANSIT_DATA", this.lastData);
 			Log.log(`Transit: sent ${top.length} arrivals`);
 		} catch (err) {
 			Log.error("Transit: fetch/parse error:", err.message);

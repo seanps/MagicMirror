@@ -79,6 +79,9 @@ module.exports = NodeHelper.create({
 		this.timers = {};
 		this.lastForecastText = null;
 		this.lastRewriteResult = null;
+		this.lastModel = null;
+		this.lastBuoy = null;
+		this.lastForecast = null;
 	},
 
 	stop () {
@@ -87,11 +90,17 @@ module.exports = NodeHelper.create({
 	},
 
 	socketNotificationReceived (notification, payload) {
-		if (notification === "CONFIG" && !this.config) {
-			this.config = payload;
-			this.fetchModel();
-			this.fetchBuoy();
-			this.fetchForecast();
+		if (notification === "CONFIG") {
+			if (!this.config) {
+				this.config = payload;
+				this.fetchModel();
+				this.fetchBuoy();
+				this.fetchForecast();
+			} else {
+				if (this.lastModel) this.sendSocketNotification("WIND_MODEL", this.lastModel);
+				if (this.lastBuoy) this.sendSocketNotification("WIND_BUOY", this.lastBuoy);
+				if (this.lastForecast) this.sendSocketNotification("WIND_FORECAST", this.lastForecast);
+			}
 		}
 	},
 
@@ -109,13 +118,14 @@ module.exports = NodeHelper.create({
 			if (!res.ok) throw new Error(`HTTP ${res.status}`);
 			const json = await res.json();
 			const c = json.current;
-			this.sendSocketNotification("WIND_MODEL", {
+			this.lastModel = {
 				speed: Math.round(c.wind_speed_10m * 10) / 10,
 				gust: Math.round(c.wind_gusts_10m * 10) / 10,
 				direction: c.wind_direction_10m,
 				directionLabel: degreesToCompass(c.wind_direction_10m),
 				error: null
-			});
+			};
+			this.sendSocketNotification("WIND_MODEL", this.lastModel);
 		} catch (err) {
 			Log.error("Wind: Open-Meteo fetch error:", err.message);
 			this.sendSocketNotification("WIND_MODEL", { error: err.message });
@@ -148,7 +158,7 @@ module.exports = NodeHelper.create({
 				hour12: true
 			});
 
-			this.sendSocketNotification("WIND_BUOY", {
+			this.lastBuoy = {
 				speed: mpsToKnots(avgMps),
 				gust: mpsToKnots(maxMps),
 				direction: dirDeg,
@@ -157,7 +167,8 @@ module.exports = NodeHelper.create({
 				minutesAgo,
 				stale,
 				error: null
-			});
+			};
+			this.sendSocketNotification("WIND_BUOY", this.lastBuoy);
 		} catch (err) {
 			Log.error("Wind: buoy fetch error:", err.message);
 			this.sendSocketNotification("WIND_BUOY", { error: err.message });
@@ -201,12 +212,13 @@ module.exports = NodeHelper.create({
 				}
 			}
 
-			this.sendSocketNotification("WIND_FORECAST", {
+			this.lastForecast = {
 				text: rewrittenText || rawText,
 				title: forecastEntry ? forecastEntry.title : null,
 				warnings,
 				error: null
-			});
+			};
+			this.sendSocketNotification("WIND_FORECAST", this.lastForecast);
 		} catch (err) {
 			Log.error("Wind: EC forecast fetch error:", err.message);
 			this.sendSocketNotification("WIND_FORECAST", { error: err.message });

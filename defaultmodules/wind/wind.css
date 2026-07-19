@@ -1,5 +1,5 @@
 .wind-panel {
-  max-width: 50vw;
+  max-width: 45vw;
 }
 
 .wind-face {
@@ -40,9 +40,10 @@
   border-color: rgba(220, 50, 50, 0.7);
 }
 
-.wind-sources-table {
+.wind-panel .wind-sources-table {
   border-collapse: collapse;
   margin-bottom: 10px;
+  width: auto;
 }
 
 .wind-col {
@@ -88,4 +89,7 @@
 .wind-forecast-text {
   line-height: 1.45;
   opacity: 0.85;
+  max-width: 45vw;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
