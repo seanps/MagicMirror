@@ -8,6 +8,20 @@ This file records **decisions and rationale** — the _why_ behind non-trivial c
 
 ---
 
+## 2026-07-18 — design polish: consistent sizing, wind width constraint, Groq prompt tuning
+
+**Context:** After building transit, wind, and nature modules, the mirror layout was garbled — modules overlapped, font sizes varied wildly across modules (wind speed at 3.25rem, transit at 1.2em, forecast text at 3em), and the wind module's forecast text spanned the full viewport width.
+
+**Decision:** Established a size hierarchy across all custom modules: clock as hero (8rem), key data at 2rem (transit routes/times, wind speed), species names at 1.8rem, body text at 1.1rem, metadata at 0.75rem. Wind module width constrained via inline style set from `wind.js` — CSS `max-width` approaches all failed because MagicMirror's absolutely-positioned regions have no explicit width, making percentage-based constraints ineffective, and `.region table { width: 100% }` forced tables to viewport width regardless of parent constraints. Nature module redesigned: dropped QR codes entirely in favour of a clean text list (species name + metadata line), which is more compact and readable at mirror distance. Transit module gained arrival times (e.g. "10:07 p.m.") computed from GTFS departure timestamps. Groq forecast prompt shortened to demand two sentences max with plain-language water descriptions and a clear verdict.
+
+**Alternatives rejected:** CSS-only width constraints on `.wind-panel` via `max-width`, `display: inline-block`, `overflow: hidden`, ID selectors, `!important` — all failed due to the interaction between absolutely-positioned regions and `width: auto` parent chains. Inline style from the module's `start()` method was the only reliable approach.
+
+**Consequences:** Wind module width depends on `#module_5_wind` element ID which is assigned by MagicMirror based on module order in config — reordering modules in config.js would change the ID, but the inline style approach targets `this.identifier` so it's actually stable. Nature module no longer has QR codes, so scanning individual sightings requires manually looking up the `#id`.
+
+**Refs:** `defaultmodules/wind/wind.js`, `defaultmodules/wind/wind.css`, `defaultmodules/nature/`, `defaultmodules/transit/`, `config/custom.css`
+
+---
+
 ## 2026-07-18 — nature module: iNaturalist nearby wildlife sightings with per-row QR codes
 
 **Context:** Wanted a "what's been spotted nearby" feed on the mirror showing recent wildlife sightings near Halifax — birds, mammals, reptiles, and fungi — as a glanceable list with a way to quickly open any sighting on a phone.

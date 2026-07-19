@@ -2,34 +2,40 @@
   border-collapse: collapse;
 }
 
-.transit-table td {
-  padding: 4px 10px;
+.transit-table td.transit-icon,
+.transit-table td.transit-route,
+.transit-table td.transit-minutes,
+.transit-table td.transit-sep,
+.transit-table td.transit-suffix,
+.transit-table td.transit-arrival {
+  padding: 5px 10px;
   vertical-align: baseline;
+  font-size: 2rem;
 }
 
-.transit-route {
+.transit-table td.transit-icon {
+  font-size: 2.4rem;
+}
+
+.transit-table td.transit-route {
   text-align: right;
-  min-width: 2.5em;
-  font-size: 1.2em;
+  min-width: 1.5em;
+  font-size: 4rem;
   letter-spacing: 0.02em;
 }
 
-.transit-minutes {
+.transit-table td.transit-minutes {
   text-align: right;
   min-width: 2em;
+  font-size: 4rem;
 }
 
-.transit-sep {
-  padding: 4px 12px;
+.transit-table td.transit-sep {
+  padding: 0 12px;
   text-align: center;
 }
 
-.transit-bus-label {
-  font-size: 0.75em;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-.transit-suffix {
-  padding-left: 3px;
+.transit-table td.transit-arrival {
+  padding-left: 16px;
+  white-space: nowrap;
 }

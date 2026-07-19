@@ -16,6 +16,17 @@ Module.register("wind", {
 		this.buoy = null;
 		this.forecast = null;
 		this.sendSocketNotification("CONFIG", this.config);
+
+		// Constrain module wrapper width (inline style beats all specificity)
+		const self = this;
+		const applyWidth = setInterval(() => {
+			const el = document.getElementById(self.identifier);
+			if (el) {
+				el.style.maxWidth = "50vw";
+				el.style.overflow = "hidden";
+				clearInterval(applyWidth);
+			}
+		}, 100);
 	},
 
 	socketNotificationReceived (notification, payload) {

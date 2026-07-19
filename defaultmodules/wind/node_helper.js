@@ -227,14 +227,10 @@ module.exports = NodeHelper.create({
 	},
 
 	async rewriteForecast (forecastText) {
-		const SYSTEM_PROMPT = "You are a blunt, helpful advisor for a recreational boater on Halifax Harbour. "
-		  + "The boater runs two 200hp centre-console-style powerboats (18–22 ft, Cobia dual console and Trophy centre console). "
-		  + "These are capable boats that handle moderate chop and 15–20 knot winds comfortably — only genuinely rough conditions (sustained 25+ knots, large swells) warrant staying ashore. "
-		  + "Rewrite the marine forecast below in plain language. No nautical jargon, no knot values, no compass bearings. "
-		  + "Describe what the water will feel like: calm and glassy, light chop, whitecaps, or rough swells. "
-		  + "If there's a calm window, say when it is. Mention rain or spray if relevant. "
-		  + "End with a one-line verdict: great day to go out, fine but bumpy, or stay ashore. "
-		  + "Be direct — no hedging with 'possibly' or 'might'. 2–3 short sentences plus the verdict. No preamble.";
+		const SYSTEM_PROMPT = "Harbour update for a boater with capable 20ft powerboats. "
+		  + "Say what the water will feel like (smooth, choppy, rough, nasty) and when the best window is. "
+		  + "Mention rain if relevant. End with: Good to go / Bumpy but doable / Skip it. "
+		  + "MAX two short sentences total. No wind speeds, no directions, no jargon.";
 
 		try {
 			const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
@@ -249,7 +245,7 @@ module.exports = NodeHelper.create({
 						{ role: "system", content: SYSTEM_PROMPT },
 						{ role: "user", content: forecastText }
 					],
-					max_tokens: 200
+					max_tokens: 80
 				})
 			});
 			if (!res.ok) {
