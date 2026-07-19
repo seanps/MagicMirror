@@ -4,27 +4,19 @@
   {% elif sightings | length === 0 %}
     <div class="small dimmed">No recent sightings</div>
   {% else %}
-    <table class="nature-table">
-      {% for s in sightings %}
-        <tr class="nature-row">
-          <td class="nature-qr-cell" rowspan="2">
-            <img class="nature-qr-img" src="{{ s.qrUrl }}" alt="QR" loading="lazy" />
-          </td>
-          <td class="nature-name bright small">{{ s.name }}</td>
-          <td class="nature-category xsmall dimmed">{{ s.category }}</td>
-          <td class="nature-when xsmall dimmed">{{ s.observedOn }}</td>
-          <td class="nature-grade xsmall">
-            {% if s.qualityGrade === "research" %}
-              <span class="nature-verified">✓</span>
-            {% else %}
-              <span class="nature-unconfirmed">?</span>
-            {% endif %}
-          </td>
-        </tr>
-        <tr class="nature-detail-row">
-          <td class="nature-meta xsmall dimmed" colspan="4">#{{ s.id }}</td>
-        </tr>
-      {% endfor %}
-    </table>
+    {% for s in sightings %}
+      <div class="nature-entry">
+        <div class="nature-name bright">{{ s.name }}</div>
+        <div class="nature-meta xsmall dimmed">
+          {{ s.category }} · {{ s.observedOn }}
+          {% if s.qualityGrade === "research" %}
+            <span class="nature-verified">✓</span>
+          {% else %}
+            <span class="nature-unconfirmed">?</span>
+          {% endif %}
+          · #{{ s.id }}
+        </div>
+      </div>
+    {% endfor %}
   {% endif %}
 </div>

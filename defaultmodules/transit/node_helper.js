@@ -64,7 +64,13 @@ module.exports = NodeHelper.create({
 					const minutesAway = Math.round((departureTime - now) / 60);
 					if (minutesAway < 0) continue;
 
-					arrivals.push({ route: routeId, minutesAway });
+					const arrivalTime = new Date(departureTime * 1000).toLocaleString("en-CA", {
+						timeZone: "America/Halifax",
+						hour: "numeric",
+						minute: "2-digit",
+						hour12: true
+					});
+					arrivals.push({ route: routeId, minutesAway, arrivalTime });
 					break; // only first matching stop per trip
 				}
 			}

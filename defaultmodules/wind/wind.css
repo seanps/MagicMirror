@@ -1,5 +1,5 @@
 .wind-panel {
-  max-width: 45vw;
+  max-width: 100%;
 }
 
 .wind-face {
@@ -22,13 +22,14 @@
   color: #e06060;
 }
 
-.wind-warning-banner {
+.wind-panel .wind-warning-banner {
   background: rgba(200, 80, 0, 0.25);
   border: 1px solid rgba(200, 80, 0, 0.6);
   border-radius: 3px;
   padding: 4px 10px;
   margin-bottom: 10px;
   text-align: center;
+  font-size: 1rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -61,7 +62,8 @@
   margin-bottom: 2px;
 }
 
-.wind-speed {
+.wind-panel .wind-speed {
+  font-size: 2rem;
   line-height: 1.1;
   white-space: nowrap;
 }
@@ -87,9 +89,9 @@
 }
 
 .wind-forecast-text {
+  font-size: 1.1rem;
   line-height: 1.45;
   opacity: 0.85;
-  max-width: 45vw;
   word-wrap: break-word;
   overflow-wrap: break-word;
 }

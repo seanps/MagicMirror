@@ -6,14 +6,16 @@
   <table class="transit-table">
     {% for bus in arrivals %}
       <tr>
-        <td class="transit-route bright medium"><span class="transit-bus-label dimmed">Bus </span>{{ bus.route }}</td>
-        <td class="transit-sep dimmed">·</td>
+        <td class="transit-icon dimmed"><i class="fa fa-bus"></i></td>
+        <td class="transit-route bright">{{ bus.route }}</td>
+        <td class="transit-sep dimmed">——</td>
         {% if bus.minutesAway === 0 %}
-          <td class="transit-minutes bright medium" colspan="2">Now</td>
+          <td class="transit-minutes bright" colspan="2">Now</td>
         {% else %}
-          <td class="transit-minutes bright medium">{{ bus.minutesAway }}</td>
-          <td class="transit-suffix small dimmed">min</td>
+          <td class="transit-minutes bright">{{ bus.minutesAway }}</td>
+          <td class="transit-suffix bright">min</td>
         {% endif %}
+        <td class="transit-arrival dimmed">({{ bus.arrivalTime }})</td>
       </tr>
     {% endfor %}
   </table>
