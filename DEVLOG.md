@@ -6,6 +6,30 @@ This file records **decisions and rationale** — the _why_ behind non-trivial c
 - Routine edits, config tweaks, and bug fixes do not belong here unless they reveal a non-obvious tradeoff.
 - **Newest entries go on top.**
 
+## 2026-07-26 — Pi provisioning: detect the display server at the seat, not the shell
+
+**Context:** Preparing the first real Pi deployment. `pi-setup.sh` chose between the Wayland and X11 start scripts by reading `WAYLAND_DISPLAY`, and module presentation tweaks were accumulating in `config/custom.css`. Both are wrong in a way that only shows up on the target machine: the script is run over SSH, where `WAYLAND_DISPLAY` is never set, so it silently took the X11 branch on every run regardless of the actual session; and `config/` is gitignored, so anything put there never reaches the Pi via `git pull`.
+
+**Decision:** Ask logind what the seat is actually running (`loginctl show-session -p Type`) rather than trusting the invoking shell's environment, falling back to the OS version only when there is no graphical session to inspect (headless first boot). Treat `config/` as machine-local state that travels by `scp`: anything a fresh clone must have — module styling, defaults — belongs in tracked module files instead. Also enable `ELECTRON_ENABLE_GPU=1`, since MagicMirror disables hardware acceleration by default and the Pi 4/5 VideoCore handles compositing better than the CPU.
+
+**Alternatives rejected:** Probing for a Wayland socket in `/run/user/$UID` — rejected as more brittle than asking logind and still wrong when the script runs before any session exists. Committing `config/config.js` so settings travel with the code — rejected because it holds the Groq API key; the gitignore is load-bearing. Leaving hardware acceleration off — rejected, but flagged as the first thing to revert if the display misbehaves, since it is the one change here whose effect is hardware-dependent.
+
+**Consequences:** Machine-local config and the repo can now drift silently — the deployment story depends on the `scp` step, and `displaypower`'s schedule lives only on the Pi. Presentation belonging to a module must go in that module's CSS even when `custom.css` would be more convenient. `displaypower` now requires `wlr-randr` to be installed, which the script handles; the `vcgencmd` fallback no longer controls display power on Pi 4/5, so a silent no-op there means the wrong driver was detected.
+
+**Refs:** PR #6, `29051c5e` — `scripts/pi-setup.sh`, `defaultmodules/wind/wind.css`
+
+## 2026-07-25 — Transit feed: conditional GET with client-side re-timing
+
+**Context:** The transit helper downloaded Halifax's city-wide TripUpdates feed (~365 KB) every 30s and fully decoded it to display ~5 arrivals at one stop — roughly 1 GB/day of transfer plus constant protobuf decoding on ARM.
+
+**Decision:** Use `If-None-Match`/ETag conditional GETs (verified: the HRM server returns 304 with an empty body) and cache _absolute departure timestamps_ rather than precomputed "minutes away". On a 304 we skip both download and decode, then recompute countdowns from the cache. Poll interval relaxed 30s → 60s.
+
+**Alternatives rejected:** Caching the rendered arrivals and reusing them on 304 — rejected because "3 min away" decays with wall-clock time even when the feed is byte-identical, so the display would silently freeze. Gzip — measured, the server returns the protobuf uncompressed at the same size, so there is nothing to gain.
+
+**Consequences:** The helper now has two distinct responsibilities (decode vs. publish) split into `extractDepartures()` and `publish()`. Any future change to arrival rendering must happen in `publish()`, which runs on every tick, not on the decode path, which does not.
+
+**Refs:** `defaultmodules/transit/node_helper.js`
+
 ---
 
 ## 2026-07-18 — design polish: consistent sizing, wind width constraint, Groq prompt tuning

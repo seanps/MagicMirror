@@ -1,3 +1,10 @@
+/* Keep the wind module from crowding the opposite column. Previously applied as
+   an inline style from wind.js, which polled the DOM until the wrapper existed. */
+.module.wind {
+  max-width: 50vw;
+  overflow: hidden;
+}
+
 .wind-panel {
   max-width: 100%;
 }

@@ -15,24 +15,23 @@ Module.register("wind", {
 		this.model = null;
 		this.buoy = null;
 		this.forecast = null;
+		this.rendered = null; // serialised copy of what is currently on screen
 		this.sendSocketNotification("CONFIG", this.config);
-
-		// Constrain module wrapper width (inline style beats all specificity)
-		const self = this;
-		const applyWidth = setInterval(() => {
-			const el = document.getElementById(self.identifier);
-			if (el) {
-				el.style.maxWidth = "50vw";
-				el.style.overflow = "hidden";
-				clearInterval(applyWidth);
-			}
-		}, 100);
 	},
 
 	socketNotificationReceived (notification, payload) {
 		if (notification === "WIND_MODEL") this.model = payload;
 		else if (notification === "WIND_BUOY") this.buoy = payload;
 		else if (notification === "WIND_FORECAST") this.forecast = payload;
+
+		/*
+		 * The buoy re-reports the same reading between updates and a reconnect replays
+		 * all three payloads, so only repaint when something visible actually moved.
+		 */
+		const next = JSON.stringify(this.getTemplateData());
+		if (next === this.rendered) return;
+		this.rendered = next;
+
 		this.updateDom(300);
 	},
 
