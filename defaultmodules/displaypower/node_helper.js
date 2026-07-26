@@ -52,7 +52,7 @@ module.exports = NodeHelper.create({
 				const raw = execSync("wlr-randr 2>/dev/null", { timeout: 2000 }).toString();
 				const match = raw.match(/^(\S+)/m);
 				if (match) return match[1];
-			} catch (e) {
+			} catch {
 				// fall through to default
 			}
 		}
@@ -64,7 +64,7 @@ module.exports = NodeHelper.create({
 		try {
 			execSync(`which ${cmd}`, { timeout: 1000, stdio: "ignore" });
 			return true;
-		} catch (e) {
+		} catch {
 			return false;
 		}
 	},

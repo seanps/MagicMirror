@@ -6,6 +6,18 @@ This file records **decisions and rationale** — the _why_ behind non-trivial c
 - Routine edits, config tweaks, and bug fixes do not belong here unless they reveal a non-obvious tradeoff.
 - **Newest entries go on top.**
 
+## 2026-07-25 — Transit feed: conditional GET with client-side re-timing
+
+**Context:** The transit helper downloaded Halifax's city-wide TripUpdates feed (~365 KB) every 30s and fully decoded it to display ~5 arrivals at one stop — roughly 1 GB/day of transfer plus constant protobuf decoding on ARM.
+
+**Decision:** Use `If-None-Match`/ETag conditional GETs (verified: the HRM server returns 304 with an empty body) and cache _absolute departure timestamps_ rather than precomputed "minutes away". On a 304 we skip both download and decode, then recompute countdowns from the cache. Poll interval relaxed 30s → 60s.
+
+**Alternatives rejected:** Caching the rendered arrivals and reusing them on 304 — rejected because "3 min away" decays with wall-clock time even when the feed is byte-identical, so the display would silently freeze. Gzip — measured, the server returns the protobuf uncompressed at the same size, so there is nothing to gain.
+
+**Consequences:** The helper now has two distinct responsibilities (decode vs. publish) split into `extractDepartures()` and `publish()`. Any future change to arrival rendering must happen in `publish()`, which runs on every tick, not on the decode path, which does not.
+
+**Refs:** `defaultmodules/transit/node_helper.js`
+
 ---
 
 ## 2026-07-18 — design polish: consistent sizing, wind width constraint, Groq prompt tuning

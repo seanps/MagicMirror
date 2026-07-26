@@ -9,20 +9,6 @@ const CATEGORY_LABELS = {
 	Fungi: "Fungus"
 };
 
-/**
- *
- * @param dateStr
- */
-function relativeTime (dateStr) {
-	const diff = Date.now() - new Date(dateStr).getTime();
-	const mins = Math.round(diff / 60000);
-	if (mins < 60) return `${mins}m ago`;
-	const hours = Math.round(mins / 60);
-	if (hours < 24) return `${hours}h ago`;
-	const days = Math.round(hours / 24);
-	return `${days}d ago`;
-}
-
 module.exports = NodeHelper.create({
 	start () {
 		Log.log(`Starting node helper for: ${this.name}`);
@@ -74,7 +60,10 @@ module.exports = NodeHelper.create({
 				scientificName: obs.taxon?.name || "",
 				category: CATEGORY_LABELS[obs.taxon?.iconic_taxon_name] || obs.taxon?.iconic_taxon_name || "",
 				place: obs.place_guess || "",
-				observedOn: relativeTime(obs.observed_on),
+				// Absolute timestamp; the browser turns it into "5m ago" so it stays honest
+				// between the 3-hourly fetches. time_observed_at has a clock time attached,
+				// observed_on is date-only and only used as a fallback.
+				observedAt: obs.time_observed_at || obs.observed_on,
 				qualityGrade: obs.quality_grade,
 				observer: obs.user?.login || ""
 			}));
